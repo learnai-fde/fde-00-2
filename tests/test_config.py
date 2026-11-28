@@ -25,14 +25,29 @@ def test_agent_config_trims_whitespace() -> None:
     assert cfg.api_key == "test-key-123"
 
 
+def test_agent_config_rejects_blank_agent_name() -> None:
+    with pytest.raises(ValidationError):
+        AgentConfig(agent_name="   ")
+
+
 def test_agent_config_rejects_empty_api_key_string() -> None:
     with pytest.raises(ValidationError):
         AgentConfig(agent_name="triage-agent", api_key="   ")
 
 
-def test_agent_config_rejects_invalid_max_steps() -> None:
+def test_agent_config_rejects_invalid_max_steps_low() -> None:
     with pytest.raises(ValidationError):
         AgentConfig(agent_name="triage-agent", max_steps=0)
+
+
+def test_agent_config_rejects_invalid_timeout() -> None:
+    with pytest.raises(ValidationError):
+        AgentConfig(agent_name="triage-agent", timeout_seconds=-5.0)
+
+
+def test_agent_config_forbids_extra_fields() -> None:
+    with pytest.raises(ValidationError):
+        AgentConfig(agent_name="triage-agent", unexpected_field="value")
 
 
 def test_load_agent_config_from_env() -> None:
